@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <title>Eric Hell · Portfolio</title>
-  <meta name="description" content="Portfolio of Eric Hell, MSc student in Robotics, Systems and Control at ETH Zürich: autonomous drones, robotic manipulation, industrial software, machine learning for mechanics and medical device development.">
+  <meta name="description" content="Portfolio of Eric Hell, MSc student in Robotics, Systems and Control at ETH Zürich: autonomous drones, robotic manipulation, event-camera localization, industrial software, machine learning for mechanics and medical device development.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -32,15 +32,16 @@
     <h1>Eric Hell</h1>
     <p class="lead">
       I studied mechanical engineering at ETH Zürich and am now doing my Master's in
-      robotics, with a focus on control and robotic hardware. This page collects the
-      projects I have worked on in student teams, in research, in industry and in personal projects.
+      robotics, with a focus on robotic hardware, control and AI in dexterous manipulation,
+      sensing and learning from human demonstration. This page collects the projects I have
+      worked on in student teams, in research, in industry and in personal projects.
     </p>
     <div class="hero-actions">
       <a class="btn btn-primary" href="#projects">See the projects</a>
     </div>
     <dl class="hero-facts">
       <div><dt>Based in</dt><dd>Zürich, Switzerland</dd></div>
-      <div><dt>Languages</dt><dd>German, English, French</dd></div>
+      <div><dt>Languages</dt><dd>German (native), English (C1), French (B2)</dd></div>
     </dl>
   </section>
 
@@ -55,10 +56,10 @@
       <header class="project-head">
         <span class="project-num">01</span>
         <div>
-          <h3>VETRA: autonomous drone interception</h3>
+          <h3>VETRA: autonomous tracking and non-destructive interceptor drone</h3>
           <p class="project-meta">Co-founder · since June 2026 · Basel</p>
           <ul class="tags">
-            <li>Jetson Orin Nano</li><li>Pixhawk</li><li>ROS2</li><li>Object tracking</li><li>Mechatronics</li>
+            <li>Jetson Orin Nano</li><li>Pixhawk / ArduPilot</li><li>ROS2</li><li>Object tracking</li><li>Isaac Lab</li><li>Reinforcement learning</li><li>Mechatronics</li>
           </ul>
         </div>
       </header>
@@ -70,13 +71,14 @@
             Most existing counter-drone systems are expensive, need a lot of staff and are
             installed in one place. With VETRA we are working on a mobile interceptor that
             flies to a target drone on its own, catches it with a net and carries it out of
-            the danger zone. I started VETRA together with a friend.
+            the danger zone. I founded VETRA with a close friend from university, and we build our own drones.
           </p>
           <h4>Technical implementation</h4>
           <ul class="list">
-            <li>Integrated perception and flight control on real hardware: Jetson Orin Nano, Pixhawk flight controller and an RGB camera.</li>
-            <li>Implemented autonomous flight, object tracking and a closed-loop approach towards a tracked target.</li>
-            <li>Currently: RL-based path planning, the net mechanism and the first functional prototype.</li>
+            <li>Integrated perception and flight control on real hardware: Jetson Orin Nano running ROS&nbsp;2, a Pixhawk with ArduPilot over MAVROS, and an RGB camera.</li>
+            <li>Built a drone that autonomously detects, follows and approaches a target in closed loop, tested in real flight with a hand as stand-in target (YOLO + MediaPipe).</li>
+            <li>Trained a PPO flight controller in Isaac Lab on our custom drone CAD, to replace the hand-written tracking law (below).</li>
+            <li>Tested the net mechanism off the drone; the first in-flight catch is still to come.</li>
           </ul>
         </div>
 
@@ -86,6 +88,8 @@
             <li class="done">Autonomous flight</li>
             <li class="done">Object tracking</li>
             <li class="done">Autonomous flight towards the tracked object</li>
+            <li class="done">RL tracking controller (simulation)</li>
+            <li class="done">Net mechanism tested off the drone</li>
             <li>Intercept flight</li>
             <li>Net launch with 360° shot</li>
             <li>Carry the target out of the danger zone</li>
@@ -100,6 +104,55 @@
           <source src="assets/vetra/tracking.mp4" type="video/mp4">
         </video>
         <figcaption>Hand-tracking test: detection output and processing metrics (left), scene from outside (right).</figcaption>
+      </figure>
+
+      <div class="project-body two-col rl-block">
+        <div class="prose">
+          <h4>RL flight controller</h4>
+          <p>
+            In the flight tests the drone trailed the target by about one second: detection latency,
+            ArduPilot's velocity shaping and a purely reactive control law add up. I rebuilt the drone in
+            NVIDIA Isaac Lab and trained a PPO policy that sends collective thrust and body rates straight
+            to ArduPilot's rate loop. It sees the detector's bounding box, its 5&nbsp;s history and the drone state.
+          </p>
+          <ul class="list">
+            <li>Simulation matched to the real system: drone model from the CAD assembly, checked against flight logs; ArduPilot's attitude command model; the measured detection timing (12–18&nbsp;Hz, 100–140&nbsp;ms); wind gusts and domain randomization.</li>
+            <li>An auxiliary head predicts the target 0.2&nbsp;s and 0.5&nbsp;s ahead, so the policy anticipates instead of only reacting.</li>
+            <li>Fourth training round (r4), exported to ONNX for the Jetson. Next: a shadow-mode test on the real drone.</li>
+          </ul>
+        </div>
+
+        <div class="panel viz" role="group" aria-labelledby="rl-viz-title">
+          <h4 id="rl-viz-title">Current law vs. RL policy r4</h4>
+          <p class="viz-sub">Isaac Sim, hand walking and running at up to 4&nbsp;m/s, 256&nbsp;runs × 40&nbsp;s. Lower is better.</p>
+          <div class="viz-legend">
+            <span><i class="key" style="--c: var(--s-base)"></i>Current velocity law</span>
+            <span><i class="key" style="--c: var(--s-1)"></i>RL policy r4</span>
+          </div>
+          <div class="bar-group">
+            <p class="bar-group-title">Lag behind the target</p>
+            <div class="bar-row" title="Current velocity law: 1.00 s"><span class="bar-label">Current</span><span class="bar-track"><span class="bar" style="--c: var(--s-base); --v: 100%"></span></span><span class="bar-value">1.00 s</span></div>
+            <div class="bar-row" title="RL policy r4: 0.74 s"><span class="bar-label">RL r4</span><span class="bar-track"><span class="bar" style="--c: var(--s-1); --v: 74%"></span></span><span class="bar-value">0.74 s</span></div>
+          </div>
+          <div class="bar-group">
+            <p class="bar-group-title">Sideways / height error (RMS)</p>
+            <div class="bar-row" title="Current velocity law: 2.36 m"><span class="bar-label">Current</span><span class="bar-track"><span class="bar" style="--c: var(--s-base); --v: 100%"></span></span><span class="bar-value">2.36 m</span></div>
+            <div class="bar-row" title="RL policy r4: 0.58 m"><span class="bar-label">RL r4</span><span class="bar-track"><span class="bar" style="--c: var(--s-1); --v: 24.6%"></span></span><span class="bar-value">0.58 m</span></div>
+          </div>
+          <div class="bar-group">
+            <p class="bar-group-title">Distance-keeping error</p>
+            <div class="bar-row" title="Current velocity law: 4.13 m"><span class="bar-label">Current</span><span class="bar-track"><span class="bar" style="--c: var(--s-base); --v: 100%"></span></span><span class="bar-value">4.13 m</span></div>
+            <div class="bar-row" title="RL policy r4: 0.58 m"><span class="bar-label">RL r4</span><span class="bar-track"><span class="bar" style="--c: var(--s-1); --v: 14%"></span></span><span class="bar-value">0.58 m</span></div>
+          </div>
+          <p class="viz-note">Each metric on its own scale. Hand in the camera image: 93&nbsp;% → 99&nbsp;% of the time.</p>
+        </div>
+      </div>
+
+      <figure class="media-full">
+        <video poster="assets/vetra/rl-r4-poster.jpg" controls autoplay muted loop playsinline preload="metadata">
+          <source src="assets/vetra/rl-r4.mp4" type="video/mp4">
+        </video>
+        <figcaption>RL policy r4 in Isaac Sim following a hand that walks and runs at up to 4&nbsp;m/s. Insets: onboard camera with the true box (green), the delayed detection (yellow) and the predicted hand position; the policy's input crop; policy outputs and motor commands over the last 4&nbsp;s.</figcaption>
       </figure>
 
       <div class="media-grid trio">
@@ -127,15 +180,15 @@
       </figure>
     </article>
 
-    <!-- 02 Real-World-Robotics -->
+    <!-- 02 Real-World-Robotics: BROUMI -->
     <article class="project wrap" id="rwr">
       <header class="project-head">
         <span class="project-num">02</span>
         <div>
-          <h3>Real-World-Robotics: data collection for a dexterous robotic hand</h3>
-          <p class="project-meta">Student · ongoing since September 2026 · Module run by the Soft Robotics Lab (SRL), ETH Zürich</p>
+          <h3>BROUMI: wearable 1:1 UMI data glove for the ORCA hand</h3>
+          <p class="project-meta">Real-World Robotics · Soft Robotics Lab, ETH Zürich · Sep – Dec 2026</p>
           <ul class="tags">
-            <li>NVIDIA Isaac Sim / Lab</li><li>Reinforcement learning</li><li>Imitation learning</li><li>Tactile sensing</li><li>Mechatronics</li><li>Prototyping</li>
+            <li>Mechanical design</li><li>Embedded sensing</li><li>ROS&nbsp;2</li><li>AprilTag localization</li><li>Teleoperation</li><li>Imitation learning (ACT)</li><li>Franka FR3</li>
           </ul>
         </div>
       </header>
@@ -143,57 +196,213 @@
       <div class="project-body two-col">
         <div class="prose">
           <p>
-            Real-World-Robotics is a project module at ETH Zürich, run by the Soft
-            Robotics Lab. The project is ongoing and of great interest to me, because it brings
-            robotic hardware, sensing and learning together on a real system.
+            Our six-person team built BROUMI to record demonstrations without tying up a robot.
+            The glove mirrors 15 of the ORCA hand’s 17 joints, so we could map measured angles
+            directly to the corresponding robot joints after calibration.
           </p>
-          <h4>What it is</h4>
           <p>
-            We are developing a Universal Manipulation Interface (UMI) for a 17-DoF
-            tendon-driven robotic hand. It records joint and tactile sensor data 1:1 with the
-            hand, together with its global position, while manipulation tasks are performed.
+            A project I thoroughly enjoyed and was deeply invested in: I took much of the initiative and
+            carried out a significant part of the technical work in our team of six.
           </p>
-          <h4>Our goal</h4>
+          <h4>My role</h4>
+          <ul class="list">
+            <li>Took a leading role in setting the technical direction and drove development from first concept to functional prototype.</li>
+            <li>Co-designed the wearable 1:1 kinematic UMI that replicates 15 of the 17 DoF of the tendon-driven ORCA hand v2.</li>
+            <li>Integrated the rotary sensors (12-bit, 200&nbsp;Hz), fingertip force sensors and OAK-D Pro-based hand-object localisation.</li>
+            <li>Developed the teleoperation stack for the Franka FR3 arm and ORCA hand by tracking AprilTags on the glove.</li>
+            <li>Defined the glove's calibration procedures and the conversion of its sensor readings into ORCA joint commands.</li>
+            <li>Trained ACT imitation-learning policies exclusively on glove demonstrations, enabling the Franka arm and ORCA hand to rotate a cube on a table.</li>
+          </ul>
           <p>
-            Use the data collected from our UMI device to train reinforcement- and
-            imitation-learning policies for dexterous manipulation.
+            From 13 glove demonstrations, our policy learned to rotate a cube on a table.
+            In its longest run, the real ORCA hand turned the cube nearly three full revolutions in 65 seconds.
           </p>
+          <p><a href="#broumi-demos">Watch the robot rotate and pick up the cube ↓</a></p>
+          <h4>Mechanics</h4>
+          <ul class="list">
+            <li>15 of the ORCA's 17 joints reproduced (no wrist, thumb tip fixed); every glove joint sits on an ORCA axis, with a maximum axis offset of 0.37&nbsp;mm in CAD.</li>
+            <li>Covers 92&nbsp;% of the ORCA's joint range; 12 of 15 joints over the full range.</li>
+            <li>Palm side shaped like the ORCA with a soft TPU skin; 536&nbsp;g including the OAK-D Pro and its mount. Final design after iterations v3 to v10 (spread joints on bearings, geared knuckles, hard stops, tactile fingertips).</li>
+          </ul>
+          <h4>Electronics and software</h4>
+          <ul class="list">
+            <li>15 rotary sensors through a 16-channel analog mux (CD74HC4067) into a XIAO SAMD21: 12-bit ADC at 200&nbsp;Hz, median of 3; force sensors in the thumb and index pads.</li>
+            <li>USB serial into a ROS&nbsp;2 glove node, a calibrated glove-to-ORCA map and the ORCA driver. Three-step calibration (glove stops, ORCA hard stops, fingertip pinches) cuts the largest fingertip gap from 2.2 to 0.2&nbsp;mm in simulation.</li>
+            <li>OAK-D Pro on the glove (colour, two global-shutter mono cameras, IMU) with AprilTags for the hand pose relative to the object. All topics synced to 10&nbsp;Hz and written to HDF5.</li>
+          </ul>
+          <h4>Teleoperation and learning</h4>
+          <ul class="list">
+            <li>Teleoperation of a Franka FR3 + ORCA, either with a GELLO arm (2/3-scale FR3 replica, 7 × XL330) carrying the glove, or by tracking the glove's AprilTags with a fixed camera (tag found in 98&nbsp;% of frames, ≈&nbsp;1&nbsp;mm / 1° noise) into a Cartesian impedance controller. Safety layer: 0.6&nbsp;m/s and 2&nbsp;rad/s limits, dead band, hold on tag loss, jump rejection, clutch.</li>
+            <li>ACT policy (transformer with action chunking): from the last 0.8&nbsp;s of finger angles, cube pose from tags and hand pose over the cube, it predicts the next 1&nbsp;s of all 17 finger angles and the hand pose. No camera images, because gloved fingers look different from the ORCA's.</li>
+          </ul>
         </div>
 
         <div class="side-stack">
-          <figure class="figure">
-            <img src="assets/rwr/glove-render.jpg" alt="Rendering of the dark metallic glove with gear-driven finger joints, kinematically identical to the robotic hand" loading="lazy">
-            <figcaption>Current state of the kinematically identical glove (rendering)</figcaption>
-          </figure>
-          <div class="panel status">
-            <p class="status-text">Final results will be published on this page on</p>
-            <p class="status-date">14 December 2026</p>
+          <div class="panel specs">
+            <h4>Robot and simulation results</h4>
+            <dl class="spec-list">
+              <div><dt>Cube rotation</dt><dd>1,038° in the longest run (65&nbsp;s); 642° in 27&nbsp;s at demo settings. Trained on 13 glove demos.</dd></div>
+              <div><dt>Cube pick</dt><dd>8 / 9 runs on the Franka + ORCA complete the path to the lift. Trained on 54 glove picks.</dd></div>
+              <div><dt>Simulation</dt><dd>53 / 54 held-out start positions picked</dd></div>
+            </dl>
+          </div>
+          <div class="panel specs">
+            <h4>Open points</h4>
+            <dl class="spec-list">
+              <div><dt>Contact</dt><dd>The cube slides 6–13&nbsp;cm in the first 340°; the thumb sometimes pushes the wrong way</dd></div>
+              <div><dt>Sim-to-real</dt><dd>Soft-fingertip friction is poorly modelled: the recorded turns reach only 1–14&nbsp;% in simulation</dd></div>
+              <div><dt>Next</dt><dd>Camera images with the same hand in view on both sides; use the glove's force sensors</dd></div>
+            </dl>
           </div>
         </div>
       </div>
 
+      <div class="media-grid trio dark-trio">
+        <figure>
+          <img class="dark" src="assets/rwr/broumi-glove.jpg" alt="The finished BROUMI glove on its stand: printed finger links with rotary sensors on every joint, a white TPU palm skin and the thumb linkage" loading="lazy">
+          <figcaption>The finished glove: rotary sensor on every joint, TPU palm skin, thumb linkage.</figcaption>
+        </figure>
+        <figure>
+          <img class="dark" src="assets/rwr/broumi-render-pair.jpg" alt="Render of the ORCA hand in orange and white next to the grey glove mechanism in the same pose" loading="lazy">
+          <figcaption>ORCA hand (left) and glove (right) in the same pose: one joint each, same angles.</figcaption>
+        </figure>
+        <figure>
+          <img class="dark" src="assets/rwr/broumi-render-overlay.jpg" alt="Render of the ORCA hand overlaid on the semi-transparent glove, showing that the joint axes coincide" loading="lazy">
+          <figcaption>Overlay of the ORCA on the glove: the joint axes coincide (max. offset 0.37&nbsp;mm).</figcaption>
+        </figure>
+      </div>
+
+      <div class="media-grid pair tall-pair">
+        <figure>
+          <img src="assets/rwr/broumi-glove-mount.jpg" alt="The glove on a table with the OAK-D Pro camera on a printed arm above the fingers and wiring along each finger" loading="lazy">
+          <figcaption>Glove with the OAK-D Pro on its printed mount, used to record the hand pose relative to the object.</figcaption>
+        </figure>
+        <figure>
+          <img class="dark" src="assets/rwr/broumi-render-mechanism.jpg" alt="Close-up render of the glove mechanism: geared knuckle joints, sensor mounts and the thumb linkage" loading="lazy">
+          <figcaption>Mechanism detail (CAD): geared knuckle joints with the sensor mounts and the thumb linkage.</figcaption>
+        </figure>
+      </div>
+
+      <div class="media-grid video-pair portraits" id="broumi-demos">
+        <figure>
+          <video poster="assets/rwr/broumi-policy-cube-rotation-poster.jpg" controls autoplay muted loop playsinline preload="metadata">
+            <source src="assets/rwr/broumi-policy-cube-rotation.mp4" type="video/mp4">
+          </video>
+          <figcaption>ACT policy trained only on glove demos, running on the Franka + ORCA: rotating the AprilTag cube on the table.</figcaption>
+        </figure>
+        <figure>
+          <video poster="assets/rwr/broumi-policy-cube-pick-poster.jpg" controls autoplay muted loop playsinline preload="metadata">
+            <source src="assets/rwr/broumi-policy-cube-pick.mp4" type="video/mp4">
+          </video>
+          <figcaption>Cube pick from glove demos: hand pose relative to the cube and finger angles, no images.</figcaption>
+        </figure>
+      </div>
+
+      <h4 class="sub-head">Earlier in the course: Task 1</h4>
       <div class="media-grid pair video-pair with-portrait">
         <figure>
-          <video poster="assets/rwr/orca-task-1-poster.jpg" controls autoplay muted loop playsinline preload="metadata">
+          <video poster="assets/rwr/orca-task-1-poster.jpg" controls muted loop playsinline preload="metadata">
             <source src="assets/rwr/orca-task-1.webm" type="video/webm">
             <source src="assets/rwr/orca-task-1.mp4" type="video/mp4">
           </video>
-          <figcaption>Task 1 of the course: the robotic hand turns a cube in its palm, with the goal of turning it as fast as possible.</figcaption>
+          <figcaption>Task 1: a policy trained in simulation turns a cube in the ORCA's palm as fast as possible.</figcaption>
         </figure>
         <figure class="portrait">
-          <video poster="assets/rwr/orca-cube-tracking-poster.jpg" controls autoplay muted loop playsinline preload="metadata">
+          <video poster="assets/rwr/orca-cube-tracking-poster.jpg" controls muted loop playsinline preload="metadata">
             <source src="assets/rwr/orca-cube-tracking.webm" type="video/webm">
             <source src="assets/rwr/orca-cube-tracking.mp4" type="video/mp4">
           </video>
-          <figcaption>Task 1, camera view: the detected cube pose (green wireframe) visibly lags behind the real cube. The policy was trained in simulation with the same lag.</figcaption>
+          <figcaption>Task 1, camera view: the detected cube pose (green wireframe) lags behind the real cube. The policy was trained in simulation with the same lag.</figcaption>
         </figure>
       </div>
     </article>
 
-    <!-- 03 Signature app -->
-    <article class="project wrap" id="signature">
+    <!-- 03 Event camera -->
+    <article class="project wrap" id="event-camera">
       <header class="project-head">
         <span class="project-num">03</span>
+        <div>
+          <h3>Event-camera relocalization in a map built from ordinary images</h3>
+          <p class="project-meta">Course project · Vision Algorithms for Mobile Robotics, ETH Zürich / UZH · 3-person team · ongoing, report due January 2027</p>
+          <ul class="tags">
+            <li>Event cameras</li><li>Structure from Motion</li><li>E2VID</li><li>SuperPoint / LightGlue</li><li>PnP + RANSAC</li><li>PyTorch</li>
+          </ul>
+        </div>
+      </header>
+
+      <div class="project-body two-col">
+        <div class="prose">
+          <p>
+            Event cameras report per-pixel brightness changes with microsecond timing instead of
+            frames, so they keep working under fast motion and in low light, where normal cameras blur
+            or go dark. We test whether a short window of events can be localized in a 3D map built
+            only from ordinary images, on the EDS dataset with motion-capture ground truth.
+          </p>
+          <h4>Pipeline</h4>
+          <ul class="list">
+            <li><strong>Map:</strong> COLMAP structure-from-motion from the standard frames, validated against ground truth (178 frames, 6.4k points, 0.98&nbsp;cm alignment RMSE).</li>
+            <li><strong>A:</strong> reconstruct an image from the events with E2VID, then NetVLAD retrieval, SuperPoint + SuperGlue matching and PnP + RANSAC.</li>
+            <li><strong>B:</strong> match events directly to the map images with EI-Nexus, without any reconstruction.</li>
+          </ul>
+          <h4>Results so far</h4>
+          <ul class="list">
+            <li>In good light, events localize as well as the frames themselves: 94.3&nbsp;% vs. 93.8&nbsp;% within 5&nbsp;cm / 2°, median error 1.1&nbsp;cm.</li>
+            <li>In the dark, events through E2VID beat the frames (93.5&nbsp;% vs. 86.0&nbsp;%).</li>
+            <li>For B, the released matcher was the bottleneck: mutual nearest-neighbour matching on the same features reaches 95.5&nbsp;% at 0.23&nbsp;s per query, 14× faster than A.</li>
+            <li>Fully reproducible (one command per result); a ten-seed study separates real differences from SfM variance.</li>
+          </ul>
+        </div>
+
+        <div class="panel viz" role="group" aria-labelledby="ev-viz-title">
+          <h4 id="ev-viz-title">Localized within 5&nbsp;cm / 2°</h4>
+          <p class="viz-sub">Share of query instants, map built from the well-lit recording. Higher is better.</p>
+          <div class="viz-legend">
+            <span><i class="key" style="--c: var(--s-1)"></i>Frames</span>
+            <span><i class="key" style="--c: var(--s-2)"></i>A: events → E2VID</span>
+            <span><i class="key" style="--c: var(--s-3)"></i>B: events direct</span>
+          </div>
+          <div class="bar-group">
+            <p class="bar-group-title">Well lit · 176 queries</p>
+            <div class="bar-row" title="Frames, well lit: 93.8 %"><span class="bar-label">Frames</span><span class="bar-track"><span class="bar" style="--c: var(--s-1); --v: 93.8%"></span></span><span class="bar-value">93.8 %</span></div>
+            <div class="bar-row" title="A, events through E2VID, well lit: 94.3 %"><span class="bar-label">A</span><span class="bar-track"><span class="bar" style="--c: var(--s-2); --v: 94.3%"></span></span><span class="bar-value">94.3 %</span></div>
+            <div class="bar-row" title="B, events matched directly (mutual NN), well lit: 95.5 %"><span class="bar-label">B</span><span class="bar-track"><span class="bar" style="--c: var(--s-3); --v: 95.5%"></span></span><span class="bar-value">95.5 %</span></div>
+          </div>
+          <div class="bar-group">
+            <p class="bar-group-title">Dark · 93 queries</p>
+            <div class="bar-row" title="Frames, dark: 86.0 %"><span class="bar-label">Frames</span><span class="bar-track"><span class="bar" style="--c: var(--s-1); --v: 86%"></span></span><span class="bar-value">86.0 %</span></div>
+            <div class="bar-row" title="A, events through E2VID, dark: 93.5 %"><span class="bar-label">A</span><span class="bar-track"><span class="bar" style="--c: var(--s-2); --v: 93.5%"></span></span><span class="bar-value">93.5 %</span></div>
+            <div class="bar-row" title="B, events matched directly (mutual NN), dark, 107k-event window: 59.1 %"><span class="bar-label">B</span><span class="bar-track"><span class="bar" style="--c: var(--s-3); --v: 59.1%"></span></span><span class="bar-value">59.1 %</span></div>
+          </div>
+          <p class="viz-note">B uses mutual nearest-neighbour matching. In the dark it needs about ten times more events: with 1&nbsp;M events per window it reaches 84.9&nbsp;%.</p>
+        </div>
+      </div>
+
+      <figure class="media-full">
+        <video poster="assets/event/modalities-poster.jpg" controls autoplay muted loop playsinline preload="metadata">
+          <source src="assets/event/modalities.mp4" type="video/mp4">
+        </video>
+        <figcaption>The same moment seen three ways: the frame camera, the events of the last 10&nbsp;ms (red brighter, blue darker) and the image E2VID reconstructs from events alone.</figcaption>
+      </figure>
+
+      <figure class="figure media-content">
+        <video poster="assets/event/localization-poster.jpg" controls autoplay muted loop playsinline preload="metadata">
+          <source src="assets/event/localization.mp4" type="video/mp4">
+        </video>
+        <figcaption>Relocalization along the trajectory, on a top view of the SfM map: frame estimate (green), event estimate (orange) and true position, with the error and inlier count of each query.</figcaption>
+      </figure>
+
+      <figure class="figure media-content">
+        <video poster="assets/event/fast_rotation_slowmo-poster.jpg" controls autoplay muted loop playsinline preload="metadata">
+          <source src="assets/event/fast_rotation_slowmo.mp4" type="video/mp4">
+        </video>
+        <figcaption>Fast rotation (about 180&nbsp;°/s at this moment), 4× slow motion: the frame smears while the events stay sharp. Swings like this are where almost all localization failures occur.</figcaption>
+      </figure>
+    </article>
+
+    <!-- 04 Signature app -->
+    <article class="project wrap" id="signature">
+      <header class="project-head">
+        <span class="project-num">04</span>
         <div>
           <h3>Digital training signatures at Endress+Hauser</h3>
           <p class="project-meta">Working student · 2023 – 2026 · Baselland</p>
@@ -240,10 +449,10 @@
       </div>
     </article>
 
-    <!-- 04 Bachelor thesis -->
+    <!-- 05 Bachelor thesis -->
     <article class="project wrap" id="thesis">
       <header class="project-head">
-        <span class="project-num">04</span>
+        <span class="project-num">05</span>
         <div>
           <h3>Bachelor thesis: ML micro-macro relations for random fibre networks</h3>
           <p class="project-meta">Grade 6.0 / 6.0 · ETH Zürich, Institute for Mechanical Systems (Mazza group) · 2026</p>
@@ -288,12 +497,12 @@
       </div>
     </article>
 
-    <!-- 05 CeraSeal -->
+    <!-- 06 CeraSeal -->
     <article class="project wrap" id="ceraseal">
       <header class="project-head">
-        <span class="project-num">05</span>
+        <span class="project-num">06</span>
         <div>
-          <h3>CeraSeal: surgical technology for C-section repair</h3>
+          <h3>CeraSeal: uterine-closure implant after C-section</h3>
           <p class="project-meta">ETH Focus Project · grade 6.0 / 6.0 · 9-person team · Sep 2025 – Jun 2026</p>
           <ul class="tags">
             <li>Mechatronics</li><li>Implant design</li><li>Implant testing</li><li>Strain analysis</li><li>Medical devices</li>
@@ -303,12 +512,12 @@
 
       <div class="project-body two-col">
         <div class="prose">
-          <p>An interdisciplinary student team developing a PLA/PCL patch that reinforces the closure of the uterus after a C-section and supports healing. The work covered patch manufacturing, mechanical testing, a surgical simulation platform and ultrasound sensing.</p>
+          <p>An interdisciplinary biomedical project of nine students, developing a custom uterine-closure implant (a PLA/PCL patch that reinforces the closure of the uterus after a C-section and supports healing) and the machinery to manufacture it. I was responsible for the manufacturing and analysis of the implant.</p>
           <h4>My contributions</h4>
           <ul class="list">
-            <li>Designed and built a custom calendering machine for controlled patch manufacturing.</li>
-            <li>Developed tracking and strain-mapping analysis to quantify stress concentrations at the sutures and the reinforcement from the patch.</li>
-            <li>Built the software pipeline that enables systematic testing and analysis of our patches.</li>
+            <li>Designed and built a custom oil-heated press (calendering machine) used to manufacture the implant.</li>
+            <li>Set up a prototyping and validation workflow, including computer-vision-based strain analysis software that quantifies stress concentrations at the sutures and the reinforcement from the patch.</li>
+            <li>This workflow led to new implant designs with material and mechanical properties better matched to the demands of uterine closure.</li>
           </ul>
           <h4>Outcome</h4>
           <ul class="list">
@@ -362,11 +571,11 @@
         <div>
           <h3 class="col-title">Work and projects</h3>
           <ol class="timeline">
-            <li><span class="when">Sep 2026 – now</span><strong>Student, Real-World-Robotics</strong><span>Module run by the Soft Robotics Lab, ETH Zürich</span></li>
+            <li><span class="when">Sep – Dec 2026</span><strong>BROUMI data glove, Real-World-Robotics</strong><span>Module run by the Soft Robotics Lab, ETH Zürich</span></li>
             <li><span class="when">Jun 2026 – now</span><strong>Co-founder, VETRA</strong><span>Basel</span></li>
-            <li><span class="when">Sep 2025 – Jun 2026</span><strong>R&amp;D engineer, CeraSeal Focus Project</strong><span>ETH Zürich, Balgrist Campus</span></li>
+            <li><span class="when">Sep 2025 – Jun 2026</span><strong>R&amp;D engineer, CeraSeal Focus Project (6.0 / 6.0)</strong><span>ETH Zürich, Balgrist Campus</span></li>
             <li><span class="when">Sep 2024 – Aug 2026</span><strong>Teaching assistant, Mechanics I and Computer Science II</strong><span>ETH Zürich · exercise sessions for up to 75 students</span></li>
-            <li><span class="when">Jun 2023 – Sep 2026</span><strong>Working student, mechanical engineering</strong><span>Endress+Hauser</span></li>
+            <li><span class="when">Jun 2023 – Sep 2026</span><strong>Working student, mechanical engineering</strong><span>Endress+Hauser · industrial signature software (Python/C++), case studies on vision systems for automated quality control</span></li>
             <li><span class="when">Feb 2023 – Jun 2023</span><strong>Mechanical engineering intern</strong><span>Endress+Hauser · programming, design, tooling, manufacturing, welding</span></li>
             <li><span class="when">Jul 2022 – Dec 2022</span><strong>Military service</strong><span>Swiss Armed Forces · mechanised reconnaissance</span></li>
           </ol>
@@ -374,8 +583,8 @@
         <div>
           <h3 class="col-title">Education</h3>
           <ol class="timeline">
-            <li><span class="when">Sep 2026 – now</span><strong>MSc Robotics, Systems and Control</strong><span>ETH Zürich · focus on control and robotic hardware</span></li>
-            <li><span class="when">Sep 2023 – Aug 2026</span><strong>BSc Mechanical Engineering</strong><span>ETH Zürich · GPA 5.41 / 6.0</span></li>
+            <li><span class="when">Sep 2026 – now</span><strong>MSc Robotics, Systems and Control</strong><span>ETH Zürich · focus on robotic hardware, control and AI in dexterous manipulation</span></li>
+            <li><span class="when">Sep 2023 – Aug 2026</span><strong>BSc Mechanical Engineering</strong><span>ETH Zürich · GPA 5.41 / 6.0, top 10&nbsp;%</span></li>
             <li><span class="when">until 2022</span><strong>High school (Matura)</strong><span>Switzerland</span></li>
           </ol>
           <p class="timeline-note"><strong>Additional courses:</strong> Advanced Finance, Managerial Economics, Cybersecurity</p>
@@ -388,10 +597,11 @@
   <section id="skills" class="wrap skills-section">
     <h2 class="section-title">Skills</h2>
     <div class="skills">
-      <div><h3>Programming</h3><p>Python, C++, ROS2, Linux, Git</p></div>
-      <div><h3>Robotics and ML</h3><p>Deep neural networks, object tracking, perception and planning, model predictive control</p></div>
-      <div><h3>Simulation and CAD</h3><p>NVIDIA Isaac Sim, Isaac Lab, Autodesk Fusion</p></div>
-      <div><h3>Hardware</h3><p>NVIDIA Jetson, Pixhawk, Arduino, sensor and actuator integration, mechanical design, rapid prototyping, welding</p></div>
+      <div><h3>Programming</h3><p>Python, C++, PyTorch, ROS&nbsp;2, Git, Linux</p></div>
+      <div><h3>Robotics and ML</h3><p>Teleoperation and retargeting setup, imitation learning (ACT), reinforcement learning (PPO), residual NNs for continuum mechanics, UMI design and ROS&nbsp;2 integration, object tracking, visual localization</p></div>
+      <div><h3>Simulation and CAD</h3><p>NVIDIA Isaac Sim / Lab, RViz, Autodesk Fusion, Siemens NX (basics)</p></div>
+      <div><h3>Hardware and prototyping</h3><p>Sensor and small-actuator integration, Franka FR3, ORCA hand, NVIDIA Jetson, Pixhawk, FDM printing, welding</p></div>
+      <div><h3>Industrial methods</h3><p>Process automation, production machinery development, quality control, test and validation</p></div>
     </div>
   </section>
 

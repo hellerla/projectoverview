@@ -245,7 +245,7 @@ img.on-light { background: #f1f1ef; }
 
 /* Skills */
 .skills-section { padding-top: 88px; padding-bottom: 88px; }
-.skills { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; }
+.skills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
 .skills h3 { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
 .skills p { color: var(--ink-2); font-size: 15px; }
 
@@ -293,3 +293,43 @@ img.on-light { background: #f1f1ef; }
   .band, .skills-section { padding: 64px 0; }
   .skills-section { padding-left: 16px; padding-right: 16px; }
 }
+
+/* Images with a white background (CAD overviews) */
+img.on-white { background: #ffffff; padding: 2% 3%; }
+
+/* RL block below the VETRA video */
+.rl-block { margin-top: 56px; }
+
+/* Small bar charts (palette: reference categorical slots 1-3, validated all-pairs in light and dark) */
+.viz {
+  --s-base: #a3a29c; --s-1: #2a78d6; --s-2: #eb6834; --s-3: #1baf7a;
+  --track: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+@media (prefers-color-scheme: dark) {
+  .viz { --s-base: #6f6e69; --s-1: #3987e5; --s-2: #d95926; --s-3: #199e70; }
+}
+.viz-sub { font-size: 13.5px; color: var(--ink-3); margin: -4px 0 14px; line-height: 1.45; }
+.viz-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--ink-2); margin-bottom: 4px; }
+.viz-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.key { width: 10px; height: 10px; border-radius: 3px; background: var(--c); display: inline-block; }
+.bar-group { margin-top: 16px; }
+.bar-group-title { font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-3); margin: 0 0 6px; }
+.bar-row { display: grid; grid-template-columns: 58px 1fr 58px; align-items: center; gap: 10px; padding: 2px 0; border-radius: 6px; }
+.bar-label { font-size: 13px; color: var(--ink-2); white-space: nowrap; }
+.bar-track { height: 14px; background: var(--track); border-radius: 0 4px 4px 0; }
+.bar { display: block; height: 100%; width: var(--v); background: var(--c); border-radius: 0 4px 4px 0; }
+.bar-value { font-family: var(--mono); font-size: 12.5px; color: var(--ink); text-align: right; white-space: nowrap; }
+.bar-group:hover .bar-row:not(:hover) .bar { opacity: 0.45; }
+.bar-row:hover .bar-label { color: var(--ink); }
+.viz-note { font-size: 12.5px; color: var(--ink-3); margin: 16px 0 0; line-height: 1.45; }
+
+/* BROUMI: renders and cut-out photos on the render background, shown whole */
+.media-grid img.dark { background: #101113; object-fit: contain; }
+.media-grid.trio.dark-trio img { aspect-ratio: 4 / 5; }
+/* Two portrait videos side by side */
+.media-grid.video-pair.portraits { grid-template-columns: 1fr 1fr; max-width: 760px; }
+.media-grid.portraits video { aspect-ratio: 9 / 16; }
+.sub-head { margin: 64px 0 0 72px; }
+@media (max-width: 900px) { .sub-head { margin-left: 0; } }
+@media (max-width: 640px) { .media-grid.video-pair.portraits { grid-template-columns: 1fr 1fr; gap: 10px; } }
+.media-grid.pair.tall-pair img { aspect-ratio: 4 / 5; }
