@@ -11,8 +11,8 @@ Detection output and processing metrics (left), scene from outside (right). Clic
 
 ## Projects
 
-1. **VETRA**: autonomous drone interception (co-founder), incl. an RL flight controller trained in Isaac Lab
-2. **BROUMI (Real-World-Robotics)**: 1:1 data glove for the ORCA hand; ACT policies trained on glove demos rotate and pick a cube on a Franka + ORCA (ETH module run by the Soft Robotics Lab)
+1. **BROUMI (Real-World-Robotics)**: 1:1 data glove for the ORCA hand; ACT policies trained on glove recordings rotate and pick a cube on a Franka + ORCA (ETH module run by the Soft Robotics Lab)
+2. **VETRA**: autonomous tracking and non-destructive interceptor drone (co-founder)
 3. **Event-camera relocalization**: localizing event windows in an SfM map built from ordinary images (VAMR course project)
 4. **Digital training signatures at Endress+Hauser**: Python/C++ application, 2'000+ users in 3 plants
 5. **Bachelor thesis**: ML micro-macro relations for random fibre networks (grade 6.0/6.0)
