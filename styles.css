@@ -333,3 +333,4 @@ img.on-white { background: #ffffff; padding: 2% 3%; }
 @media (max-width: 900px) { .sub-head { margin-left: 0; } }
 @media (max-width: 640px) { .media-grid.video-pair.portraits { grid-template-columns: 1fr 1fr; gap: 10px; } }
 .media-grid.pair.tall-pair img { aspect-ratio: 4 / 5; }
+.media-grid.video-pair.portraits.single { grid-template-columns: 1fr; max-width: 380px; }
