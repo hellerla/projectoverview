@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261217c">
+  <link rel="stylesheet" href="styles.css?v=20261217d">
 </head>
 <body>
 
@@ -241,10 +241,28 @@
       </figure>
 
       <figure class="figure media-content">
-        <video poster="assets/event/map-orbit-poster.jpg" controls autoplay muted loop playsinline preload="metadata">
-          <source src="assets/event/map-orbit.mp4" type="video/mp4">
-        </video>
-        <figcaption>3D map of the room, built with structure from motion from the frame camera (coloured points), and the camera path of the same recording (orange, motion-capture ground truth).</figcaption>
+        <div class="ev-viewer" id="ev-map3d-box">
+          <div class="ev-stage">
+            <canvas id="res-splat" aria-hidden="true"></canvas>
+            <canvas id="res-map3d" tabindex="0" aria-label="Interactive 3D view of the map: point cloud, map cameras, camera path and localized frames, over a photo-like rendering of the room. Drag or use the arrow keys to rotate, plus and minus to zoom."></canvas>
+          </div>
+          <div class="ev-viewbar">
+            <button type="button" data-map3d="top">Top</button>
+            <button type="button" data-map3d="side">Side</button>
+            <button type="button" data-map3d="reset">Reset</button>
+            <button type="button" data-map3d="in" aria-label="Zoom in">+</button>
+            <button type="button" data-map3d="out" aria-label="Zoom out">−</button>
+            <button type="button" data-map3d="spin" id="res-map3d-spin" aria-pressed="true">Stop rotation</button>
+            <span class="spacer"></span>
+            <label><input type="checkbox" data-map3d-layer="splat" checked> photo backdrop</label>
+            <label><input type="checkbox" data-map3d-layer="points" checked> map points</label>
+            <label><input type="checkbox" data-map3d-layer="cams" checked><span class="key" style="background:#f0f2f5"></span> map cameras</label>
+            <label><input type="checkbox" data-map3d-layer="gt" checked><span class="key" style="background:#bec4cc"></span> camera path</label>
+            <label><input type="checkbox" data-map3d-layer="F" checked><span class="key" style="background:#35a67c"></span> localized frames</label>
+            <label><input type="checkbox" data-map3d-layer="A" checked><span class="key" style="background:#dd6f37"></span> localized events</label>
+          </div>
+        </div>
+        <figcaption>3D map of the room from structure from motion, with the map cameras (white ticks), the camera path of the recording and every localized frame and event window. The photo-like backdrop is a Gaussian splat trained on the same images. Drag to rotate.</figcaption>
       </figure>
     </article>
 
@@ -460,5 +478,8 @@
   <div class="wrap">© 2026 Eric Hell</div>
 </footer>
 
+<script src="assets/event/map3d-data.js" defer></script>
+<script src="assets/event/splat.js" defer></script>
+<script src="assets/event/map3d.js" defer></script>
 </body>
 </html>
