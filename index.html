@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=20261217c">
 </head>
 <body>
 
@@ -113,8 +113,15 @@
         <figcaption>Full teleoperation run: the glove drives the Franka FR3 and ORCA hand through a pick-and-place task.</figcaption>
       </figure>
 
-      <div class="media-grid trio">
+      <div class="media-split" id="broumi-demos">
         <figure>
+          <video poster="assets/rwr/broumi-policy-cube-rotation-poster.jpg" controls autoplay muted loop playsinline preload="metadata">
+            <source src="assets/rwr/broumi-policy-cube-rotation.mp4" type="video/mp4">
+          </video>
+          <figcaption>Learned policy rotating the cube, trained only on glove recordings.</figcaption>
+        </figure>
+        <div class="stack">
+          <figure>
           <img src="assets/rwr/broumi-li-200.jpg" alt="Close-up of the worn glove with sensors and wiring along each finger" loading="lazy">
           <figcaption>The glove in use.</figcaption>
         </figure>
@@ -126,15 +133,7 @@
           <img src="assets/rwr/broumi-li-5.jpg" alt="Eric and a teammate presenting BROUMI at the final presentation" loading="lazy">
           <figcaption>My teammate and I presenting BROUMI at the final presentation.</figcaption>
         </figure>
-      </div>
-
-      <div class="media-grid video-pair portraits single" id="broumi-demos">
-        <figure>
-          <video poster="assets/rwr/broumi-policy-cube-rotation-poster.jpg" controls autoplay muted loop playsinline preload="metadata">
-            <source src="assets/rwr/broumi-policy-cube-rotation.mp4" type="video/mp4">
-          </video>
-          <figcaption>Learned policy rotating the cube, trained only on glove recordings.</figcaption>
-        </figure>
+        </div>
       </div>
     </article>
 
@@ -241,10 +240,10 @@
       </figure>
 
       <figure class="figure media-content">
-        <video poster="assets/event/fast_rotation_slowmo-poster.jpg" controls autoplay muted loop playsinline preload="metadata">
-          <source src="assets/event/fast_rotation_slowmo.mp4" type="video/mp4">
+        <video poster="assets/event/map-orbit-poster.jpg" controls autoplay muted loop playsinline preload="metadata">
+          <source src="assets/event/map-orbit.mp4" type="video/mp4">
         </video>
-        <figcaption>Fast rotation in 4× slow motion: the frame smears while the events stay sharp.</figcaption>
+        <figcaption>3D map of the room, built with structure from motion from the frame camera (coloured points), and the camera path of the same recording (orange, motion-capture ground truth).</figcaption>
       </figure>
     </article>
 
