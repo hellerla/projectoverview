@@ -67,44 +67,19 @@
       <div class="project-body two-col">
         <div class="prose">
           <p>
-            Our six-person team built BROUMI to record demonstrations without tying up a robot.
-            The glove mirrors 15 of the ORCA hand’s 17 joints, so we could map measured angles
-            directly to the corresponding robot joints after calibration.
-          </p>
-          <p>
-            A project I thoroughly enjoyed and was deeply invested in: I took much of the initiative and
-            carried out a significant part of the technical work in our team of six.
+            BROUMI is a glove whose joints sit on the axes of the ORCA robot hand, so a joint angle
+            measured on the glove is directly a joint command for the robot. Demonstrations recorded with
+            the glove train robot policies without tying up the robot. A project I was deeply invested in:
+            I took much of the initiative and a significant part of the technical work in our team of six.
           </p>
           <h4>My role</h4>
           <ul class="list">
             <li>Took a leading role in setting the technical direction and drove development from first concept to functional prototype.</li>
             <li>Co-designed the wearable 1:1 kinematic UMI that replicates 15 of the 17 DoF of the tendon-driven ORCA hand v2.</li>
-            <li>Integrated the rotary sensors (12-bit, 200&nbsp;Hz), fingertip force sensors and OAK-D Pro-based hand-object localisation.</li>
+            <li>Integrated rotary sensors, fingertip force sensors and OAK-D Pro-based hand-object localisation.</li>
             <li>Developed the teleoperation stack for the Franka FR3 arm and ORCA hand by tracking AprilTags on the glove.</li>
-            <li>Defined the glove's calibration procedures and the conversion of its sensor readings into ORCA joint commands.</li>
-            <li>Trained ACT imitation-learning policies exclusively on glove demonstrations, enabling the Franka arm and ORCA hand to rotate a cube on a table.</li>
-          </ul>
-          <p>
-            With 20 minutes of glove recordings, our policy learned to rotate a cube on a table
-            with the real Franka arm and ORCA hand.
-          </p>
-          <p><a href="#broumi-demos">Watch the robot rotate and pick up the cube ↓</a></p>
-          <h4>Mechanics</h4>
-          <ul class="list">
-            <li>15 of the ORCA's 17 joints reproduced (no wrist, thumb tip fixed); every glove joint sits on an ORCA axis, with a maximum axis offset of 0.37&nbsp;mm in CAD.</li>
-            <li>Covers 92&nbsp;% of the ORCA's joint range; 12 of 15 joints over the full range.</li>
-            <li>Palm side shaped like the ORCA with a soft TPU skin; 536&nbsp;g including the OAK-D Pro and its mount. Final design after iterations v3 to v10 (spread joints on bearings, geared knuckles, hard stops, tactile fingertips).</li>
-          </ul>
-          <h4>Electronics and software</h4>
-          <ul class="list">
-            <li>15 rotary sensors through a 16-channel analog mux (CD74HC4067) into a XIAO SAMD21: 12-bit ADC at 200&nbsp;Hz, median of 3; force sensors in the thumb and index pads.</li>
-            <li>USB serial into a ROS&nbsp;2 glove node, a calibrated glove-to-ORCA map and the ORCA driver. Three-step calibration (glove stops, ORCA hard stops, fingertip pinches) cuts the largest fingertip gap from 2.2 to 0.2&nbsp;mm in simulation.</li>
-            <li>OAK-D Pro on the glove (colour, two global-shutter mono cameras, IMU) with AprilTags for the hand pose relative to the object. All topics synced to 10&nbsp;Hz and written to HDF5.</li>
-          </ul>
-          <h4>Teleoperation and learning</h4>
-          <ul class="list">
-            <li>Teleoperation of a Franka FR3 + ORCA, either with a GELLO arm carrying the glove or by tracking AprilTags on the glove with a fixed camera, into a Cartesian impedance controller with speed limits and a clutch.</li>
-            <li>ACT policy (transformer with action chunking) that predicts the next second of finger angles and hand pose from the finger angles and the cube and hand poses; no camera images, because gloved fingers look different from the ORCA's.</li>
+            <li>Defined the glove's calibration and the conversion of its sensor readings into ORCA joint commands.</li>
+            <li>Trained ACT imitation-learning policies exclusively on glove demonstrations.</li>
           </ul>
         </div>
 
@@ -112,44 +87,44 @@
           <div class="panel specs">
             <h4>Results on the real robot</h4>
             <dl class="spec-list">
-              <div><dt>Cube rotation</dt><dd>Achieved cube rotation with 20 minutes of glove recordings</dd></div>
-              <div><dt>Cube pick</dt><dd>Picks up the cube, trained on glove recordings only</dd></div>
-            </dl>
-          </div>
-          <div class="panel specs">
-            <h4>Open points</h4>
-            <dl class="spec-list">
-              <div><dt>Contact</dt><dd>The cube slips on the table during rotation</dd></div>
-              <div><dt>Sim-to-real</dt><dd>Friction of the soft fingertips is hard to simulate</dd></div>
-              <div><dt>Next</dt><dd>Camera images with the same hand in view on both sides; use the glove's force sensors</dd></div>
+              <div><dt>Teleoperation</dt><dd>Franka FR3 + ORCA hand driven live by the glove</dd></div>
+              <div><dt>Cube rotation</dt><dd>Achieved with 20 minutes of glove recordings</dd></div>
+              <div><dt>Cube pick</dt><dd>Trained on glove recordings only</dd></div>
             </dl>
           </div>
         </div>
       </div>
 
-      <div class="media-grid trio dark-trio">
+      <div class="media-grid pair tall-pair">
         <figure>
           <img class="dark" src="assets/rwr/broumi-glove.jpg" alt="The finished BROUMI glove on its stand: printed finger links with rotary sensors on every joint, a white TPU palm skin and the thumb linkage" loading="lazy">
-          <figcaption>The finished glove: rotary sensor on every joint, TPU palm skin, thumb linkage.</figcaption>
+          <figcaption>The finished glove: a rotary sensor on every joint, soft palm skin, thumb linkage.</figcaption>
         </figure>
         <figure>
-          <img class="dark" src="assets/rwr/broumi-render-pair.jpg" alt="Render of the ORCA hand in orange and white next to the grey glove mechanism in the same pose" loading="lazy">
-          <figcaption>ORCA hand (left) and glove (right) in the same pose: one joint each, same angles.</figcaption>
-        </figure>
-        <figure>
-          <img class="dark" src="assets/rwr/broumi-render-overlay.jpg" alt="Render of the ORCA hand overlaid on the semi-transparent glove, showing that the joint axes coincide" loading="lazy">
-          <figcaption>Overlay of the ORCA on the glove: the joint axes coincide (max. offset 0.37&nbsp;mm).</figcaption>
+          <img class="dark" src="assets/rwr/broumi-render-mechanism.jpg" alt="Render of the glove mechanism: geared knuckle joints, sensor mounts and the thumb linkage" loading="lazy">
+          <figcaption>Mechanism (CAD): geared knuckle joints with their sensors and the thumb linkage.</figcaption>
         </figure>
       </div>
 
-      <div class="media-grid pair tall-pair">
+      <figure class="media-full">
+        <video poster="assets/rwr/broumi-teleop-poster.jpg" controls autoplay muted loop playsinline preload="metadata">
+          <source src="assets/rwr/broumi-teleop.mp4" type="video/mp4">
+        </video>
+        <figcaption>Full teleoperation run: the glove drives the Franka FR3 and ORCA hand through a pick-and-place task.</figcaption>
+      </figure>
+
+      <div class="media-grid trio">
         <figure>
-          <img src="assets/rwr/broumi-glove-mount.jpg" alt="The glove on a table with the OAK-D Pro camera on a printed arm above the fingers and wiring along each finger" loading="lazy">
-          <figcaption>Glove with the OAK-D Pro on its printed mount, used to record the hand pose relative to the object.</figcaption>
+          <img src="assets/rwr/broumi-li-200.jpg" alt="Close-up of the worn glove with sensors and wiring along each finger" loading="lazy">
+          <figcaption>The glove in use.</figcaption>
         </figure>
         <figure>
-          <img class="dark" src="assets/rwr/broumi-render-mechanism.jpg" alt="Close-up render of the glove mechanism: geared knuckle joints, sensor mounts and the thumb linkage" loading="lazy">
-          <figcaption>Mechanism detail (CAD): geared knuckle joints with the sensor mounts and the thumb linkage.</figcaption>
+          <img src="assets/rwr/broumi-li-2.jpg" alt="Live demo at the final presentation: the Franka arm with the ORCA hand in front of the audience, the glove operator on the right" loading="lazy">
+          <figcaption>Live teleoperation demo at the final presentation.</figcaption>
+        </figure>
+        <figure>
+          <img src="assets/rwr/broumi-li-5.jpg" alt="Final presentation: the glove held up next to the projected CAD renders" loading="lazy">
+          <figcaption>Final presentation: the glove next to its CAD renders.</figcaption>
         </figure>
       </div>
 
@@ -158,13 +133,13 @@
           <video poster="assets/rwr/broumi-policy-cube-rotation-poster.jpg" controls autoplay muted loop playsinline preload="metadata">
             <source src="assets/rwr/broumi-policy-cube-rotation.mp4" type="video/mp4">
           </video>
-          <figcaption>ACT policy trained only on glove demos, running on the Franka + ORCA: rotating the AprilTag cube on the table.</figcaption>
+          <figcaption>Learned policy rotating the cube, trained only on glove recordings.</figcaption>
         </figure>
         <figure>
           <video poster="assets/rwr/broumi-policy-cube-pick-poster.jpg" controls autoplay muted loop playsinline preload="metadata">
             <source src="assets/rwr/broumi-policy-cube-pick.mp4" type="video/mp4">
           </video>
-          <figcaption>Cube pick from glove demos: hand pose relative to the cube and finger angles, no images.</figcaption>
+          <figcaption>Learned policy picking up the cube.</figcaption>
         </figure>
       </div>
     </article>
@@ -244,55 +219,23 @@
           <h3>Event-camera relocalization in a map built from ordinary images</h3>
           <p class="project-meta">Course project · Vision Algorithms for Mobile Robotics, ETH Zürich / UZH · 3-person team · ongoing, report due January 2027</p>
           <ul class="tags">
-            <li>Event cameras</li><li>Structure from Motion</li><li>E2VID</li><li>SuperPoint / LightGlue</li><li>PnP + RANSAC</li><li>PyTorch</li>
+            <li>Event cameras</li><li>Structure from Motion</li><li>Visual localization</li><li>PyTorch</li>
           </ul>
         </div>
       </header>
 
-      <div class="project-body two-col">
+      <div class="project-body">
         <div class="prose">
           <p>
-            Event cameras report per-pixel brightness changes with microsecond timing instead of
-            frames, so they keep working under fast motion and in low light, where normal cameras blur
-            or go dark. We test whether a short window of events can be localized in a 3D map built
-            only from ordinary images, on the EDS dataset with motion-capture ground truth.
+            Event cameras report per-pixel brightness changes with microsecond timing instead of frames,
+            so they keep working under fast motion and in low light, where normal cameras blur or go dark.
+            We localize short windows of events in a 3D map built only from ordinary images.
           </p>
-          <h4>Pipeline</h4>
           <ul class="list">
-            <li><strong>Map:</strong> COLMAP structure-from-motion from the standard frames, validated against ground truth (178 frames, 6.4k points, 0.98&nbsp;cm alignment RMSE).</li>
-            <li><strong>A:</strong> reconstruct an image from the events with E2VID, then NetVLAD retrieval, SuperPoint + SuperGlue matching and PnP + RANSAC.</li>
-            <li><strong>B:</strong> match events directly to the map images with EI-Nexus, without any reconstruction.</li>
+            <li>Built the 3D map with structure from motion from standard camera frames.</li>
+            <li>Localized events either by first reconstructing an image from them (E2VID) or by matching them to the map directly.</li>
+            <li>In good light, events localize as well as frames; in the dark, they do better.</li>
           </ul>
-          <h4>Results so far</h4>
-          <ul class="list">
-            <li>In good light, events localize as well as the frames themselves: 94.3&nbsp;% vs. 93.8&nbsp;% within 5&nbsp;cm / 2°, median error 1.1&nbsp;cm.</li>
-            <li>In the dark, events through E2VID beat the frames (93.5&nbsp;% vs. 86.0&nbsp;%).</li>
-            <li>For B, the released matcher was the bottleneck: mutual nearest-neighbour matching on the same features reaches 95.5&nbsp;% at 0.23&nbsp;s per query, 14× faster than A.</li>
-            <li>Fully reproducible (one command per result); a ten-seed study separates real differences from SfM variance.</li>
-          </ul>
-        </div>
-
-        <div class="panel viz" role="group" aria-labelledby="ev-viz-title">
-          <h4 id="ev-viz-title">Localized within 5&nbsp;cm / 2°</h4>
-          <p class="viz-sub">Share of query instants, map built from the well-lit recording. Higher is better.</p>
-          <div class="viz-legend">
-            <span><i class="key" style="--c: var(--s-1)"></i>Frames</span>
-            <span><i class="key" style="--c: var(--s-2)"></i>A: events → E2VID</span>
-            <span><i class="key" style="--c: var(--s-3)"></i>B: events direct</span>
-          </div>
-          <div class="bar-group">
-            <p class="bar-group-title">Well lit · 176 queries</p>
-            <div class="bar-row" title="Frames, well lit: 93.8 %"><span class="bar-label">Frames</span><span class="bar-track"><span class="bar" style="--c: var(--s-1); --v: 93.8%"></span></span><span class="bar-value">93.8 %</span></div>
-            <div class="bar-row" title="A, events through E2VID, well lit: 94.3 %"><span class="bar-label">A</span><span class="bar-track"><span class="bar" style="--c: var(--s-2); --v: 94.3%"></span></span><span class="bar-value">94.3 %</span></div>
-            <div class="bar-row" title="B, events matched directly (mutual NN), well lit: 95.5 %"><span class="bar-label">B</span><span class="bar-track"><span class="bar" style="--c: var(--s-3); --v: 95.5%"></span></span><span class="bar-value">95.5 %</span></div>
-          </div>
-          <div class="bar-group">
-            <p class="bar-group-title">Dark · 93 queries</p>
-            <div class="bar-row" title="Frames, dark: 86.0 %"><span class="bar-label">Frames</span><span class="bar-track"><span class="bar" style="--c: var(--s-1); --v: 86%"></span></span><span class="bar-value">86.0 %</span></div>
-            <div class="bar-row" title="A, events through E2VID, dark: 93.5 %"><span class="bar-label">A</span><span class="bar-track"><span class="bar" style="--c: var(--s-2); --v: 93.5%"></span></span><span class="bar-value">93.5 %</span></div>
-            <div class="bar-row" title="B, events matched directly (mutual NN), dark, 107k-event window: 59.1 %"><span class="bar-label">B</span><span class="bar-track"><span class="bar" style="--c: var(--s-3); --v: 59.1%"></span></span><span class="bar-value">59.1 %</span></div>
-          </div>
-          <p class="viz-note">B uses mutual nearest-neighbour matching. In the dark it needs about ten times more events: with 1&nbsp;M events per window it reaches 84.9&nbsp;%.</p>
         </div>
       </div>
 
@@ -300,21 +243,14 @@
         <video poster="assets/event/modalities-poster.jpg" controls autoplay muted loop playsinline preload="metadata">
           <source src="assets/event/modalities.mp4" type="video/mp4">
         </video>
-        <figcaption>The same moment seen three ways: the frame camera, the events of the last 10&nbsp;ms (red brighter, blue darker) and the image E2VID reconstructs from events alone.</figcaption>
-      </figure>
-
-      <figure class="figure media-content">
-        <video poster="assets/event/localization-poster.jpg" controls autoplay muted loop playsinline preload="metadata">
-          <source src="assets/event/localization.mp4" type="video/mp4">
-        </video>
-        <figcaption>Relocalization along the trajectory, on a top view of the SfM map: frame estimate (green), event estimate (orange) and true position, with the error and inlier count of each query.</figcaption>
+        <figcaption>The same moment seen three ways: the frame camera, the events of the last 10&nbsp;ms (red brighter, blue darker) and the image reconstructed from events alone.</figcaption>
       </figure>
 
       <figure class="figure media-content">
         <video poster="assets/event/fast_rotation_slowmo-poster.jpg" controls autoplay muted loop playsinline preload="metadata">
           <source src="assets/event/fast_rotation_slowmo.mp4" type="video/mp4">
         </video>
-        <figcaption>Fast rotation (about 180&nbsp;°/s at this moment), 4× slow motion: the frame smears while the events stay sharp. Swings like this are where almost all localization failures occur.</figcaption>
+        <figcaption>Fast rotation in 4× slow motion: the frame smears while the events stay sharp.</figcaption>
       </figure>
     </article>
 
