@@ -1,33 +1,20 @@
 :root {
   --bg: #ffffff;
-  --bg-soft: #f4f4f2;
+  --bg-soft: #f3f6fb;
   --surface: #ffffff;
-  --ink: #16171a;
-  --ink-2: #4a4d55;
-  --ink-3: #7a7d85;
-  --line: #e4e4e0;
-  --accent: #c42d2d;
-  --accent-soft: #fbeaea;
-  --radius: 14px;
-  --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --ink: #0b1f3f;
+  --ink-2: #33456b;
+  --ink-3: #6b7a96;
+  --line: #dde4ef;
+  --accent: #123c8c;
+  --accent-soft: #e6edf8;
+  --navy: #0b1f3f;
+  --radius: 6px;
+  --font: Arial, "Helvetica Neue", Helvetica, sans-serif;
+  --mono: Arial, "Helvetica Neue", Helvetica, sans-serif;
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #111214;
-    --bg-soft: #18191c;
-    --surface: #1d1e22;
-    --ink: #ececea;
-    --ink-2: #b4b6bc;
-    --ink-3: #868990;
-    --line: #2c2e33;
-    --accent: #ef5a52;
-    --accent-soft: #3a1f1e;
-    color-scheme: dark;
-  }
-}
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 72px; }
@@ -363,3 +350,23 @@ img.on-white { background: #ffffff; padding: 2% 3%; }
 .ev-viewbar label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
 .ev-viewbar .key { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 .ev-viewbar .spacer { flex: 1; }
+
+/* ───────── Clean deep-blue style (Dec 2026): Arial, flat, no effects ───────── */
+h1, h2, h3, h4 { letter-spacing: 0; }
+.nav { background: var(--navy); backdrop-filter: none; -webkit-backdrop-filter: none; border-bottom: 0; }
+.brand { color: #ffffff; font-weight: 700; }
+.nav nav a { color: #c9d4ea; }
+.nav nav a:hover { color: #ffffff; }
+.hero h1 { letter-spacing: -0.01em; color: var(--navy); }
+.eyebrow { font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; font-size: 12px; }
+.btn { border-radius: var(--radius); transition: none; }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+.btn-primary:hover { background: var(--navy); border-color: var(--navy); }
+.section-title { color: var(--accent); font-weight: 700; letter-spacing: 0.06em; font-size: 13px; }
+.project-num { font-weight: 700; }
+.project-head h3 { font-weight: 700; color: var(--navy); }
+.tags li { border-radius: 3px; background: var(--accent-soft); border-color: transparent; color: var(--accent); font-size: 12px; }
+.panel { border-left: 3px solid var(--accent); }
+.spec-list dt { letter-spacing: 0.04em; }
+.band { background: var(--bg-soft); }
+.footer { color: var(--ink-3); }
